@@ -3253,13 +3253,13 @@ static bool DrawDocument(MainWindow* win, HDC hdc, Rect rcArea) {
     ThemeDocumentColors(colPlaceholder);
     // until the first page of this tab has been painted, use the theme's
     // window background instead: e.g. restoring a session into a maximized
-    // window can take a while to render the first page and a white
-    // placeholder (+ white doc background) flashes in dark themes
+    // window can take a while to render the first page. Only for the page: the
+    // paint that shows the first page can be the last one, and the canvas around
+    // it would keep the wrong color
     bool firstDocPaint = curTab && !curTab->everPaintedPage && !isImage;
     if (firstDocPaint) {
-        colDocBg = ThemeMainWindowBackgroundColor();
         colDocTxt = ThemeWindowTextColor();
-        colPlaceholder = colDocBg;
+        colPlaceholder = ThemeMainWindowBackgroundColor();
     }
 
     // at startup there is no earlier page to keep on screen while the first
@@ -5549,10 +5549,11 @@ static void OnTimer(MainWindow* win, HWND hwnd, WPARAM timerId) {
 
 static void GetDropFilesResolved(HDROP hDrop, bool dragFinish, StrVec& files) {
     int nFiles = DragQueryFile(hDrop, DRAGQUERY_NUMFILES, nullptr, 0);
-    WCHAR pathW[MAX_PATH]{};
     for (int i = 0; i < nFiles; i++) {
-        DragQueryFile(hDrop, i, pathW, dimof(pathW));
-        Str path = ToUtf8Temp(pathW);
+        Str path = DragQueryFileTemp(hDrop, i);
+        if (len(path) == 0) {
+            continue;
+        }
         if (str::EndsWithI(path, StrL(".lnk"))) {
             TempStr resolved = ResolveLnkTemp(path);
             if (resolved) {

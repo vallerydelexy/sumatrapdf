@@ -329,6 +329,7 @@ import { testit as issue6570 } from "./issue-6570.ts";
 import { testit as issue6542 } from "./issue-6542.ts";
 import { testit as toggleStateArg } from "./toggle-state-arg.ts";
 import { testit as discussion6543 } from "./discussion-6543.ts";
+import { testit as discussion3023 } from "./discussion-3023.ts";
 import { testit as issue6544 } from "./issue-6544.ts";
 import { testit as issue6549 } from "./issue-6549.ts";
 import { testit as issue6550 } from "./issue-6550.ts";
@@ -484,9 +485,11 @@ import { testit as pdfEditToolbarInteraction } from "./pdf-edit-toolbar-interact
 import { testit as annotCopyPaste } from "./annot-copy-paste.ts";
 import { testit as annotFilterCloseTab } from "./annot-filter-close-tab.ts";
 import { testit as annotFilterCloseWindow } from "./annot-filter-close-window.ts";
+import { testit as annotFilterSave } from "./annot-filter-save.ts";
 import { testit as issue6136 } from "./issue-6136.ts";
 import { testit as issueTrimMargins } from "./issue-trim-margins.ts";
 import { testit as trimEmptyMarginsRestore } from "./trim-empty-margins-restore.ts";
+import { testit as transDlRetry } from "./trans-dl-retry.ts";
 import { testit as trimTopBottom } from "./trim-top-bottom.ts";
 import { testit as editContent } from "./edit-content.ts";
 import { testit as trimDialog } from "./trim-dialog.ts";
@@ -1297,6 +1300,8 @@ export const tests: NamedTest[] = orderForReuse([
   parallelTest("issue-1293"),
   parallelTest("epub-first-page-image"),
   parallelTest("css-invalid-color"),
+  parallelTest("css-rgba-import"),
+  parallelTest("pdf-empty-cropbox"),
   parallelTest("epub-pre-wraps"),
   ["issue-6361", issue6361],
   ["cad-blacklisted-producer", cadBlacklistedProducer],
@@ -1323,6 +1328,7 @@ export const tests: NamedTest[] = orderForReuse([
   ["annot-note-splitter", annotNoteSplitter],
   ["annot-filter-close-tab", annotFilterCloseTab],
   ["annot-filter-close-window", annotFilterCloseWindow],
+  ["annot-filter-save", annotFilterSave],
   ["issue-6136", issue6136],
   parallelTest("issue-1930"),
   ["issue-1106", issue1106],
@@ -1474,6 +1480,7 @@ export const tests: NamedTest[] = orderForReuse([
   ["facing-fit-tiny-viewport", facingFitTinyViewport],
   ["issue-trim-margins", issueTrimMargins],
   ["trim-empty-margins-restore", trimEmptyMarginsRestore],
+  ["trans-dl-retry", transDlRetry],
   ["trim-top-bottom", trimTopBottom],
   ["edit-content", editContent],
   ["trim-dialog", trimDialog],
@@ -1595,6 +1602,7 @@ export const tests: NamedTest[] = orderForReuse([
   ["issue-6542", issue6542],
   ["toggle-state-arg", toggleStateArg],
   ["discussion-6543", discussion6543],
+  ["discussion-3023", discussion3023],
   ["issue-6544", issue6544],
   ["issue-6549", issue6549],
   ["issue-6550", issue6550],

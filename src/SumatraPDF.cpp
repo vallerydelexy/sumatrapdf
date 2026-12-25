@@ -2123,6 +2123,9 @@ static void ReplaceDocumentInCurrentTab(LoadArgs* args, DocController* ctrl, Fil
     VecReset(tab->autoOcrAttempted);
     tab->ctrl = ctrl;
     win->ctrl = tab->ctrl;
+    // the toolbar shows the new document's initial page before its scroll position
+    // is restored: the old document's page must not make that look like no change
+    win->currPageNo = 0;
     PdfScriptEventsDocShown(win);
     // a Discard answered for the previous document doesn't cover this one
     tab->askedToSaveAnnotations = false;
@@ -2182,6 +2185,7 @@ static void ReplaceDocumentInCurrentTab(LoadArgs* args, DocController* ctrl, Fil
             // WindowMargin / PageSpacing follow the window's dpi, not the
             // (physical-size) CustomScreenDPI used for zoom
             dm->SetUiDpi(win->frameDpi > 0 ? win->frameDpi : DpiGetForHwnd(win->hwndFrame));
+            dm->SetFacingStepOne(fs ? fs->facingStepOne : gSettings->defaultFacingStepOne);
             if (fs) {
                 dm->SetUniformPageWidth(fs->uniformPageWidth);
                 // headers first: it implies top and bottom and starts the one scan that is needed
@@ -2193,7 +2197,6 @@ static void ReplaceDocumentInCurrentTab(LoadArgs* args, DocController* ctrl, Fil
                 dm->SetAutoScrollSpeed(fs->readingAutoScrollSpeed);
                 dm->SetReadColumns(fs->readColumns);
                 dm->SetFreePan(fs->freePan);
-                dm->SetFacingStepOne(fs->facingStepOne);
                 dm->SetColumns(fs->columns);
                 dm->SetAutomaticColumns(fs->automaticColumns);
                 dm->SetMirror(fs->mirror);
@@ -15088,7 +15091,8 @@ static LRESULT CALLBACK WndProcSumatraFrame(HWND hwnd, UINT msg, WPARAM wp, LPAR
             break;
 
         case WM_ACTIVATE:
-            if (wp != WA_INACTIVE) {
+            // the high word is set when the window is minimized
+            if (LOWORD(wp) != WA_INACTIVE) {
                 gLastActiveFrameHwnd = hwnd;
                 GlobalHotkeysOnActivate(hwnd);
                 // restore home-page keyboard-selection tooltip if applicable

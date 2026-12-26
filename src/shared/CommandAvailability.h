@@ -28,6 +28,7 @@ struct AppCommandCtx {
     int pageCount = 0;
     bool isPdf = false;
     bool isPdfEncrypted = false;
+    bool isPdfRestricted = false;
     bool isChm = false;
     bool isMarkdown = false;
     bool isCbx = false;
@@ -115,6 +116,7 @@ using BuildMenuCtx = AppCommandCtx;
 
 AppCommandCtx NewAppCommandCtx(MainWindow* win, Point cursorPos = {});
 
+bool CommandChangesEnforcedSetting(int cmdId);
 CommandVisibility GetCommandVisibility(int cmdId, const AppCommandCtx& ctx, CommandSurface surface);
 
 bool CmdWorksWithoutDocument(int cmdId);

@@ -139,6 +139,7 @@ enum class PdfToolKind {
     ExtractPages,
     Encrypt,
     Decrypt,
+    RemovePermissions,
     ConvertToPdf,
     ConvertToImages,
     SaveSelectionAsImage,
@@ -477,6 +478,8 @@ static Str ToolTitleFor(PdfToolKind kind) {
             return Tr("Encrypt PDF");
         case PdfToolKind::Decrypt:
             return Tr("Decrypt PDF");
+        case PdfToolKind::RemovePermissions:
+            return Tr("Remove PDF Permissions");
         case PdfToolKind::ConvertToPdf:
             return Tr("Convert to PDF");
         case PdfToolKind::ConvertToImages:
@@ -536,6 +539,8 @@ static Str (*ToolTitleFn(PdfToolKind kind))() {
             return ToolTitleOf<PdfToolKind::Encrypt>;
         case PdfToolKind::Decrypt:
             return ToolTitleOf<PdfToolKind::Decrypt>;
+        case PdfToolKind::RemovePermissions:
+            return ToolTitleOf<PdfToolKind::RemovePermissions>;
         case PdfToolKind::ConvertToPdf:
             return ToolTitleOf<PdfToolKind::ConvertToPdf>;
         case PdfToolKind::ConvertToImages:
@@ -1155,10 +1160,12 @@ static void PdfDecryptDoIt() {
     }
     MainWindow* win = gTool.win;
     WindowTab* tab = ToolSrcTab();
+    bool removePermissions = gTool.kind == PdfToolKind::RemovePermissions;
+    Str failMsg = removePermissions ? Tr("Failed to remove PDF permissions.") : Tr("Failed to decrypt PDF file.");
     TempStr tmpPath;
     TempStr inputPath = PdfToolInputTemp(tab ? tab->GetEngine() : nullptr, gTool.srcPath, &tmpPath);
     if (len(inputPath) == 0) {
-        ShowWarningNotification(win, Tr("Failed to decrypt PDF file."), kNotif5SecsTimeOut);
+        ShowWarningNotification(win, failMsg, kNotif5SecsTimeOut);
         return;
     }
 
@@ -1168,8 +1175,7 @@ static void PdfDecryptDoIt() {
     char* argv[] = {(char*)"clean", (char*)"-p",         PdfToolPasswordTemp(win, gTool.srcPath),
                     (char*)"-D",    CStrTemp(inputPath), CStrTemp(destPath)};
 
-    auto* job = NewPdfToolJob(pdfclean_main, StrL("PdfDecryptDoIt"), destPath, Tr("Failed to decrypt PDF file."),
-                              Tr("Decrypt PDF"));
+    auto* job = NewPdfToolJob(pdfclean_main, StrL("PdfDecryptDoIt"), destPath, failMsg, ToolTitleFor(gTool.kind));
     SetPdfToolJobArgs(job, argv, dimofi(argv), tmpPath);
     job->fail = PdfToolFail::Notification;
     RunToolJob(job);
@@ -2211,7 +2217,7 @@ static PdfToolJob* NewMergeSaveJob(Str destPath, MergeSavePages mode) {
         job->done = PdfToolDone::KeepOpen;
     } else if (WindowTab* tab = FindTabByFilePath(destPath)) {
         // it's reloaded after; the file watcher needn't
-        tab->ignoreNextAutoReload = true;
+        BeginOwnSave(tab);
     }
     return job;
 }
@@ -2234,6 +2240,7 @@ static void MergeAfterSave(Str path) {
     WindowTab* tab = FindTabByFilePath(savedPath);
     if (tab) {
         SelectTabInWindow(tab);
+        EndOwnSave(tab);
         ReloadDocument(tab->win, false);
         return;
     }
@@ -2680,6 +2687,7 @@ static void PdfToolDoIt() {
             PdfEncryptDoIt();
             break;
         case PdfToolKind::Decrypt:
+        case PdfToolKind::RemovePermissions:
             PdfDecryptDoIt();
             break;
         case PdfToolKind::ConvertToPdf:
@@ -3469,6 +3477,8 @@ static const char* ToolWindowName(PdfToolKind kind) {
             return "pdfencrypt";
         case PdfToolKind::Decrypt:
             return "pdfdecrypt";
+        case PdfToolKind::RemovePermissions:
+            return "pdfremovepermissions";
         case PdfToolKind::ConvertToPdf:
             return "converttopdf";
         case PdfToolKind::ConvertEpubToPdf:
@@ -3866,7 +3876,7 @@ void ShowOcrResultsDialog(MainWindow* win) {
     AppShellInvalidate(win);
 }
 
-void ShowPdfDecryptDialog(MainWindow* win) {
+static void ShowDecryptDialog(MainWindow* win, PdfToolKind kind) {
     ToolScope scope;
     if (!CanShowToolDialog(win, true)) {
         return;
@@ -3878,10 +3888,18 @@ void ShowPdfDecryptDialog(MainWindow* win) {
         return;
     }
     logf("ShowPdfDecryptDialog: opening for '%s'\n", tab->filePath);
-    if (!StartToolDialog(win, PdfToolKind::Decrypt, MakeUniqueFilePathTemp(tab->filePath), StrL(".pdf"))) {
+    if (!StartToolDialog(win, kind, MakeUniqueFilePathTemp(tab->filePath), StrL(".pdf"))) {
         return;
     }
     AppShellInvalidate(win);
+}
+
+void ShowPdfDecryptDialog(MainWindow* win) {
+    ShowDecryptDialog(win, PdfToolKind::Decrypt);
+}
+
+void ShowPdfRemovePermissionsDialog(MainWindow* win) {
+    ShowDecryptDialog(win, PdfToolKind::RemovePermissions);
 }
 
 void ShowConvertToPdfDialog(MainWindow* win) {
@@ -4886,9 +4904,14 @@ static gp::El* ToolFilesBlock(gp::Ctx* cx) {
     gp::El* from = row(Tr("From"));
     Str name = path::GetBaseNameTemp(gTool.srcPath);
     Str dir = Str(gTool.srcPath.s, len(gTool.srcPath) - len(name));
-    gp::El* path = gp::Div(cx->a)->FlexRow()->ItemsCenter()->Flex1()->MinW(0)->PadL(kToolDlgInputPadDx);
-    path->Child(ToolText(cx, dir, kToolDlgTextFontPx, colMuted)->Truncate()->MinW(0));
-    path->Child(ToolText(cx, name, kToolDlgTextFontPx, colText)->Shrink0());
+    gp::El* path = gp::Div(cx->a)->FlexRowDir(cx->app)->ItemsCenter()->Flex1()->MinW(0);
+    path->PadS(kToolDlgInputPadDx, cx->app);
+    gp::El* dirEl = ToolText(cx, dir, kToolDlgTextFontPx, colMuted)->Truncate()->MinW(0);
+    gp::El* nameEl = ToolText(cx, name, kToolDlgTextFontPx, colText)->Shrink0();
+    // a path reads left-to-right in a right-to-left UI too
+    bool isRtl = IsUIRtl();
+    path->Child(isRtl ? nameEl : dirEl);
+    path->Child(isRtl ? dirEl : nameEl);
     from->Child(path);
 
     gp::El* save = row(Tr("Save as"));

@@ -156,6 +156,7 @@ import { testit as precisionTouchpadScroll } from "./precision-touchpad-scroll.t
 import { testit as issue3862 } from "./issue-3862.ts";
 import { testit as issue6248 } from "./issue-6248.ts";
 import { testit as officeViewing } from "./office-viewing.ts";
+import { testit as docxRendering } from "./docx-rendering.ts";
 import { testit as issue6256 } from "./issue-6256.ts";
 import { testit as annotNudge } from "./annot-nudge.ts";
 import { testit as textSnippets } from "./text-snippets.ts";
@@ -176,6 +177,8 @@ import { testit as issue3472 } from "./issue-3472.ts";
 import { testit as pdfDecryptRememberedKey } from "./pdf-decrypt-remembered-key.ts";
 import { testit as pdfToolsEncrypted } from "./pdf-tools-encrypted.ts";
 import { testit as pdfToolsUnsavedAnnots } from "./pdf-tools-unsaved-annots.ts";
+import { testit as pdfRemovePermissions } from "./pdf-remove-permissions.ts";
+import { testit as tocLocateFiltered } from "./toc-locate-filtered.ts";
 import { testit as passwordDialogReuseInstance } from "./password-dialog-reuse-instance.ts";
 import { testit as pdfOnlyMenuItems } from "./pdf-only-menu-items.ts";
 import { testit as issue2258 } from "./issue-2258.ts";
@@ -486,6 +489,7 @@ import { testit as annotCopyPaste } from "./annot-copy-paste.ts";
 import { testit as annotFilterCloseTab } from "./annot-filter-close-tab.ts";
 import { testit as annotFilterCloseWindow } from "./annot-filter-close-window.ts";
 import { testit as annotFilterSave } from "./annot-filter-save.ts";
+import { testit as externalChangeAfterSave } from "./external-change-after-save.ts";
 import { testit as issue6136 } from "./issue-6136.ts";
 import { testit as issueTrimMargins } from "./issue-trim-margins.ts";
 import { testit as trimEmptyMarginsRestore } from "./trim-empty-margins-restore.ts";
@@ -710,9 +714,11 @@ import { testit as trackpadPinchZoom } from "./trackpad-pinch-zoom.ts";
 import { testit as hexView } from "./hex-view.ts";
 import { testit as codexProvider } from "./codex-provider.ts";
 import { testit as agyProvider } from "./agy-provider.ts";
+import { testit as enforcedSettings } from "./enforced-settings.ts";
 import { testit as advSettingsFreshDefaults } from "./adv-settings-fresh-defaults.ts";
 import { testit as issue6773 } from "./issue-6773.ts";
 import { testit as issue6782 } from "./issue-6782.ts";
+import { testit as issue6785 } from "./issue-6785.ts";
 import { testit as issue6137AdvSettings } from "./issue-6137-adv-settings.ts";
 import { testit as advSettingsHomeReload } from "./adv-settings-home-reload.ts";
 import { testit as advSettingsExternalReload } from "./adv-settings-external-reload.ts";
@@ -1065,6 +1071,7 @@ export const tests: NamedTest[] = orderForReuse([
   ["issue-3862", issue3862],
   ["issue-6248", issue6248],
   ["office-viewing", officeViewing],
+  ["docx-rendering", docxRendering],
   ["issue-6256", issue6256],
   ["annot-nudge", annotNudge],
   ["sign-with-image", signWithImage],
@@ -1255,6 +1262,8 @@ export const tests: NamedTest[] = orderForReuse([
   ["issue-5950", issue5950],
   ["pdf-tools-encrypted", pdfToolsEncrypted],
   ["pdf-tools-unsaved-annots", pdfToolsUnsavedAnnots],
+  ["pdf-remove-permissions", pdfRemovePermissions],
+  ["toc-locate-filtered", tocLocateFiltered],
   ["pdf-decrypt-remembered-key", pdfDecryptRememberedKey],
   ["security-ghsa-p2ph-2rvm-q37m", ghsaP2ph2rvmQ37m],
   ["security-ghsa-5wm7-225j-9qcj", ghsa5wm7225j9qcj],
@@ -1329,6 +1338,7 @@ export const tests: NamedTest[] = orderForReuse([
   ["annot-filter-close-tab", annotFilterCloseTab],
   ["annot-filter-close-window", annotFilterCloseWindow],
   ["annot-filter-save", annotFilterSave],
+  ["external-change-after-save", externalChangeAfterSave],
   ["issue-6136", issue6136],
   parallelTest("issue-1930"),
   ["issue-1106", issue1106],
@@ -1464,8 +1474,10 @@ export const tests: NamedTest[] = orderForReuse([
   ["adv-settings-enter", advSettingsEnter],
   ["hex-view", hexView],
   ["adv-settings-fresh-defaults", advSettingsFreshDefaults],
+  ["enforced-settings", enforcedSettings],
   ["issue-6773", issue6773],
   ["issue-6782", issue6782],
+  ["issue-6785", issue6785],
   ["issue-6137-adv-settings", issue6137AdvSettings],
   ["adv-settings-home-reload", advSettingsHomeReload],
   ["adv-settings-external-reload", advSettingsExternalReload],

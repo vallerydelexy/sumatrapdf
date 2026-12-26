@@ -778,6 +778,12 @@ MenuDef menuDefSettings[] = {
         TrN("Configure &Restricted Use..."),
         CmdConfigureRestrictedUse,
     },
+#if OS_WIN && !defined(SUMATRA_NG)
+    {
+        TrN("Configure Enforced Settings..."),
+        CmdConfigureEnforcedSettings,
+    },
+#endif
     {
         TrN("Change Language..."),
         CmdChangeLanguage,
@@ -1264,6 +1270,7 @@ MenuDef menuDefEditDocument[] = {
     {TrN("&Decompress PDF..."), CmdPdfDecompress},
     {TrN("&Encrypt PDF..."), CmdPdfEncrypt},
     {TrN("Decr&ypt PDF..."), CmdPdfDecrypt},
+    {TrN("Remo&ve PDF Permissions..."), CmdPdfRemovePermissions},
     {TrN("&Bake PDF..."), CmdPdfBake},
     {StrL(kMenuSeparator), 0},
     {TrN("Save as Searc&hable PDF..."), CmdSaveSearchablePdf},
@@ -1584,6 +1591,10 @@ MenuDef menuDefDocumentOperations[] = {
     {
         TrN("Decrypt PDF..."),
         CmdPdfDecrypt,
+    },
+    {
+        TrN("Remove PDF Permissions..."),
+        CmdPdfRemovePermissions,
     },
     {
         TrN("Bake PDF..."),
